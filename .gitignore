@@ -1,0 +1,7 @@
+/main/largeAssets/*
+!/main/largeAssets/_download.py
+!/main/largeAssets/_download.bat
+/main/log/*
+!/main/log/_logs_here
+/main/output/*
+!/main/output/_output_here
