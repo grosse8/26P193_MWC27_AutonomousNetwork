@@ -1,5 +1,5 @@
-# XXPXXX G8 Touchdesigner Template Git
-Template Git for Touchdesigner Projects
+# 26P193 MWC27 Autonomous Networks 
+Software for Autonomous Network Exhibit for MWC27
 
 ## Version
-Touchdesigner 2023.11880
+Touchdesigner 2025.33230
