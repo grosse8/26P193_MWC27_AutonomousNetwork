@@ -5,3 +5,5 @@
 !/main/log/_logs_here
 /main/output/*
 !/main/output/_output_here
+/main/.claude/*
+/main/.tdmcp/*
