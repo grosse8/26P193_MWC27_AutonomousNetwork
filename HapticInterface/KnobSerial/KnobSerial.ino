@@ -7,6 +7,7 @@
 //   ENC,<+n|-n>   relative turn since last message (detents)
 //   BTN,1 / BTN,0 knob pressed / released
 //   TCH,<1|0>,<x>,<y>  touch down/move (1) or lift (0, last position); x,y in px 0..239, origin top-left
+//   HB            heartbeat, once per second
 // PC -> Knob:
 //   VAL,<text>    big value in the center, shown exactly as sent ("42", "0.75", "12 dB")
 //   TXT,<text>    subline under the value (empty until TD sends one; "TXT," clears it)
@@ -157,6 +158,11 @@ void handleLine(const String &line) {
 
 void setup() {
   Serial.begin(115200);
+#if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE  // native USB serial (HWCDC), this board's COM port
+  // Don't wait when the PC isn't reading (port closed or stale after replug): drop the line instead.
+  // Waiting here made every message take the full timeout, so the whole loop crawled.
+  Serial.setTxTimeoutMs(0);
+#endif
   // Elecrow: "These two rails must remain enabled while the display is operating."
   pinMode(1, OUTPUT); digitalWrite(1, HIGH);
   pinMode(2, OUTPUT); digitalWrite(2, HIGH);
@@ -217,6 +223,10 @@ void loop() {
     }
     touching = down;
   }
+
+  // Heartbeat: lets TD notice a dead connection (no HB for a few seconds) and reopen the port.
+  static uint32_t hbAt = 0;
+  if (millis() - hbAt >= 1000) { hbAt = millis(); Serial.print("HB\n"); }
 
   static String rx;
   while (Serial.available()) {
