@@ -10,3 +10,5 @@
 2026-12-07T14:27:33Z session_reset reason=extension_init
 2026-12-14T11:57:39Z store_load result=absent clients=0 path=C:/Users/g8/Documents/GitHub/26P193_MWC27_AutonomousNetwork/main\.tdmcp\oauth_clients.json
 2026-12-14T11:57:39Z session_reset reason=extension_init
+2026-12-16T15:11:52Z store_load result=absent clients=0 path=C:/Users/g8/Documents/GitHub/26P193_MWC27_AutonomousNetwork/main\.tdmcp\oauth_clients.json
+2026-12-16T15:11:52Z session_reset reason=extension_init

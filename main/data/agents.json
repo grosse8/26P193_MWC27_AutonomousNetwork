@@ -1,0 +1,102 @@
+{
+	"agents": [
+		{
+			"name": "MINDR",
+			"tools": [
+				{
+					"name": "Correlate"
+				},
+				{
+					"name": "Diagnose"
+				},
+				{
+					"name": "Plan"
+				},
+				{
+					"name": "Act"
+				},
+				{
+					"name": "Verify & Learn"
+				},
+				{
+					"name": "Monitor"
+				}
+			]
+		},
+		{
+			"name": "RAN Guardian",
+			"tools": [
+				{
+					"name": "Footprint"
+				},
+				{
+					"name": "Demand"
+				},
+				{
+					"name": "Coordinate"
+				},
+				{
+					"name": "Configure"
+				},
+				{
+					"name": "Event watch"
+				},
+				{
+					"name": "People Event"
+				}
+			]
+		},
+		{
+			"name": "NEO",
+			"tools": [
+				{
+					"name": "Pattern"
+				},
+				{
+					"name": "Demand"
+				},
+				{
+					"name": "Capacity"
+				},
+				{
+					"name": "Site plan"
+				},
+				{
+					"name": "Record"
+				},
+				{
+					"name": "History"
+				}
+			]
+		},
+		{
+			"name": "AI@FachCAB",
+			"tools": [
+				{
+					"name": "Intake"
+				},
+				{
+					"name": "Scope"
+				},
+				{
+					"name": "Guardrails"
+				},
+				{
+					"name": "Freeze"
+				},
+				{
+					"name": "Collision"
+				},
+				{
+					"name": "Risk"
+				},
+				{
+					"name": "Route"
+				},
+				{
+					"name": "Audit"
+				}
+			]
+		}
+	]
+}

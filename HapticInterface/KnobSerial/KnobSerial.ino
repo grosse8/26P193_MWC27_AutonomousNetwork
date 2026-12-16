@@ -10,7 +10,7 @@
 //   HB            heartbeat, once per second
 // PC -> Knob:
 //   VAL,<text>    big value in the center, shown exactly as sent ("42", "0.75", "12 dB")
-//   TXT,<text>    subline under the value (empty until TD sends one; "TXT," clears it)
+//   TXT,<text>    text line above the value (empty until TD sends one; "TXT," clears it)
 //   NAV,<a>-<n>   chapter dots at the bottom: n dots, dot a filled ("NAV,1-3"; "NAV,0-0" hides them)
 //   POS,<text>    old name for VAL, still accepted
 // The knob shows only what TD sends: TD gets ENC/BTN, updates its state, sends VAL/TXT/NAV back.
