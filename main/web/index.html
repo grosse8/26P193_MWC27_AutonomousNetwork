@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Autonomous Network</title>
+<style>
+@font-face { font-family: TeleNeo; src: url(/fonts/TeleNeo-Regular.otf); font-weight: 400; }
+@font-face { font-family: TeleNeo; src: url(/fonts/TeleNeo-Bold.otf); font-weight: 700; }
+@font-face { font-family: TeleNeo; src: url(/fonts/TeleNeo-ExtraBold.otf); font-weight: 800; }
+:root { --accent: #E20074; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: TeleNeo, sans-serif; }
+body { display: flex; flex-direction: column; padding: 24px; gap: 24px; user-select: none; -webkit-user-select: none; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+h1 { margin: 0; font-weight: 800; font-size: clamp(22px, 5vw, 40px); white-space: nowrap; flex: none; }
+#status { font-size: clamp(14px, 3vw, 20px); color: #aaa; }
+header > div { flex: 1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #444; margin-right: 8px; }
+#dot.on { background: var(--accent); }
+#buttons { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: min(40vh, 300px); gap: 16px; }
+.agent {
+  display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 10px; overflow: hidden;
+  border: 3px solid var(--accent); border-radius: 12px; background: #000; color: #fff; cursor: pointer;
+  transition: transform .08s, background .5s ease, gap .5s ease;
+}
+.agent:active { transform: scale(.98); }
+.agent.active { background: var(--accent); gap: 10px; cursor: default; }
+.agent.active:active { transform: none; }
+.name { text-align: center; font-weight: 700; font-size: clamp(18px, 4vw, 34px); }
+.tools {
+  display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 6px;
+  max-height: 0; opacity: 0; pointer-events: none; transition: max-height .5s ease, opacity .5s ease;
+}
+.agent.active .tools { flex: 1; max-height: 100%; opacity: 1; pointer-events: auto; }
+.tools button {
+  font: inherit; font-weight: 700; font-size: clamp(11px, 2.2vw, 18px); line-height: 1.1; padding: 2px 4px;
+  border: 2px solid #fff; border-radius: 8px; background: transparent; color: #fff; cursor: pointer;
+  transition: transform .08s, background .5s ease, color .5s ease;
+}
+.tools button:active { transform: scale(.95); }
+.tools button.active { background: #fff; color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Autonomous Network</h1>
+  <div><span id="dot"></span><span id="status">Connecting…</span></div>
+</header>
+<main id="buttons"></main>
+<script>
+// TD sends {agents:[{name, tools:[...]}], title, status, active, tool, accent} — any subset, any time.
+let ws, agents = [];
+const $ = id => document.getElementById(id);
+const send = m => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
+
+function render(s) {
+  // rebuild only when the list changes, otherwise the fresh buttons skip the blend transition
+  if (s.agents && JSON.stringify(s.agents) !== JSON.stringify(agents)) {
+    agents = s.agents;
+    $('buttons').innerHTML = '';
+    agents.forEach((a, i) => {
+      const card = document.createElement('div');
+      card.className = 'agent';
+      card.dataset.name = a.name;
+      card.innerHTML = '<div class="name"></div><div class="tools"></div>';
+      card.firstChild.textContent = a.name;
+      card.onclick = () => card.classList.contains('active') || send({ type: 'press', name: a.name, index: i });
+      a.tools.forEach((t, j) => {
+        const b = document.createElement('button');
+        b.textContent = t;
+        b.dataset.name = t;
+        b.onclick = () => send({ type: 'tool', agent: a.name, agentIndex: i, name: t, index: j });
+        card.lastChild.appendChild(b);
+      });
+      $('buttons').appendChild(card);
+    });
+  }
+  if ('title' in s) $('title').textContent = s.title;
+  if ('status' in s) $('status').textContent = s.status;
+  if ('accent' in s && s.accent) document.documentElement.style.setProperty('--accent', s.accent);
+  if ('active' in s) document.querySelectorAll('.agent').forEach(c => c.classList.toggle('active', c.dataset.name === s.active));
+  if ('tool' in s) document.querySelectorAll('.agent').forEach(c => c.querySelectorAll('button').forEach(b =>
+    b.classList.toggle('active', c.classList.contains('active') && b.dataset.name === s.tool)));
+}
+
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => $('dot').classList.add('on');
+  ws.onmessage = e => render(JSON.parse(e.data));
+  ws.onclose = () => {
+    $('dot').classList.remove('on');
+    $('status').textContent = 'Disconnected – retrying…';
+    setTimeout(connect, 1000);
+  };
+}
+connect();
+</script>
+</body>
+</html>
